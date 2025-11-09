@@ -2,6 +2,7 @@ import { Context, Hono } from 'hono'
 import PocketBase from "pocketbase"
 import { logIn, userCreation } from "./components/interfaces"
 import authApp from "./routes/auth"
+import gameApp from './routes/game'
 
 
 
@@ -12,9 +13,11 @@ app.get('/', (c) => {
   return c.text('Hello Worker!')
 })
 
+// auth routes
 app.route('/auth', authApp)
 
-
+// Game routes
+app.route('/game', gameApp)
 
 
 
