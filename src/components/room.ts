@@ -23,13 +23,22 @@ export class RoomDO{
             const url = new URL(req.url);
 
             if (url.pathname.endsWith("/attach")){
+                console.log('WebSocket attach triggered!');
                 const ws = (req as any).webSocket as WebSocket;
-                ws.accept();
-                ws.addEventListener("message", ev => this.onClientMessage(ws, ev));
-                ws.addEventListener("close", () => this.sockets.delete(ws));
-                this.sockets.add(ws);
-                this.snapshot(ws);
-                return new Response(null, {status: 101, webSocket: ws});
+
+                const pair = new WebSocketPair();
+                const client = pair[0];
+                const server = pair[1];
+
+
+
+
+                server.accept();
+                server.addEventListener("message", ev => this.onClientMessage(ws, ev));
+                server.addEventListener("close", () => this.sockets.delete(ws));
+                this.sockets.add(server);
+                this.snapshot(server);
+                return new Response(null, {status: 101, webSocket: client});
             }
 
             if (url.pathname.endsWith("/init") && req.method === "POST"){
@@ -45,7 +54,7 @@ export class RoomDO{
             if (url.pathname.endsWith("/start") && req.method === "POST"){
                 if (this.finalized) return new Response("Game Over", { status:400 })
                 if (this.startedAt) return new Response("Already started", { status:409 })
-                if (this.participants.length < 2) {
+                if (this.participants.length != 2) {
                     return new Response("Need 2 players", { status: 400 });
                 }
                 this.startedAt = Date.now();

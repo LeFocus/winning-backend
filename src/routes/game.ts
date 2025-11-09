@@ -29,9 +29,21 @@ gameApp.post('/', async (c) => {
 gameApp.post('/:id/start', async (c) => {
     const { id:gameId } = c.req.param();
     const id = c.env.ROOM_DO.idFromName(gameId);
-    const stub = c.env.ROOM_DO.get(id);
+    // const stub = c.env.ROOM_DO.get(id);
 
-    const res = await stub.fetch('https://do/start', { method:"POST" });
+    // const res = await stub.fetch('https://do/start', { method:"POST" });
+
+    const stub = c.env.ROOM_DO.get(c.env.ROOM_DO.idFromName(gameId));
+
+    const res = await stub.fetch(c.req.raw);
+
+    // Pass through the response so client can see useful info
+    return new Response(res.body, {
+        status: res.status,
+        headers: res.headers,
+    });
+
+    return stub.fetch(c.req.raw);
 
     // Pass throgh status/body so clientside can see useful errors
     return new Response(res.body, { status: res.status, headers: res.headers});
@@ -44,25 +56,30 @@ gameApp.get('/ws/:id', async (c) => {
         return c.text('Expected WebSocket', 426);
     }
 
-    const { id:gameId } = c.req.param();
+    const id = c.req.param("id");
 
-    const pair = new WebSocketPair();
-    const server = pair[0]
-    const client = pair[1]
+    // const pair = new WebSocketPair();
+    // const server = pair[0]
+    // const client = pair[1]
 
-    const doID = c.env.ROOM_DO.idFromName(gameId);
-    const stub = c.env.ROOM_DO.get(doID);
-
+    // const doID = c.env.ROOM_DO.get(c.env.ROOM_DO.idFromName(id));
+    const stub = c.env.ROOM_DO.get(c.env.ROOM_DO.idFromName(id));
+    const req = new Request(`https://do/attach`, {
+    method: "GET",
+    headers: c.req.raw.headers,
+    });
     // hand the server end to the DO
-    const req = new Request('https://do/attach', {
-            method: "GET",
-            headers: {Upgrade: 'websocket'}
-        });
+    // const req = new Request('https://do/attach', {
+    //         method: "GET",
+    //         headers: {Upgrade: 'websocket'}
+    //     });
 
-    (req as any).webSocket = server as unknown as WebSocket;
+    // (req as any).webSocket = server as unknown as WebSocket;
 
-    await stub.fetch(req)
-    return new Response(null, { status: 101, webSocket: client })
+    // await stub.fetch(req)
+    // return new Response(null, { status: 101 })
+    return stub.fetch(req);
+    
 })
 
 export default gameApp;
