@@ -2,11 +2,7 @@ import { Context, Hono } from 'hono'
 import PocketBase from "pocketbase"
 import { logIn, userCreation } from "../components/interfaces"
 
-
-
 export const authApp = new Hono()
-
-const pb = new PocketBase('https://pocketbase-production-dc71.up.railway.app/');
 
 
 authApp.get('/', (c) => {
@@ -17,6 +13,7 @@ authApp.get('/', (c) => {
 authApp.post('/userRegistration', async (c: Context) => {
 
     const user: userCreation = await c.req.json();
+    const pb = new PocketBase('https://pocketbase-production-dc71.up.railway.app/');
 
     const data = {
       "password": user.password,
@@ -39,6 +36,7 @@ authApp.post('/userRegistration', async (c: Context) => {
 // log in route
 authApp.post('/login', async (c)  => {
   const log: logIn = await c.req.json();
+  const pb = new PocketBase('https://pocketbase-production-dc71.up.railway.app/');
 
   try {
     const authData = await pb.collection('users').authWithPassword(log.email, log.password)
@@ -54,6 +52,7 @@ authApp.post('/login', async (c)  => {
 authApp.post('/updateFocusSession', async (c: Context) => {
   try {
     const { userId, focusMinutes, date } = await c.req.json();
+    const pb = new PocketBase('https://pocketbase-production-dc71.up.railway.app/');
 
     if (focusMinutes < 30) {
       return c.json({error: "Focus session must be at least 30 minutes"}, 400);
@@ -122,6 +121,7 @@ authApp.post('/updateFocusSession', async (c: Context) => {
 authApp.get('/getStreak/:userId', async (c: Context) => {
   try {
     const userId = c.req.param('userId');
+    const pb = new PocketBase('https://pocketbase-production-dc71.up.railway.app/');
 
     // Get user streak info
     const userRecord = await pb.collection('users').getOne(userId);
