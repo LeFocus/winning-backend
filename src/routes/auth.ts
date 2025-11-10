@@ -40,7 +40,12 @@ authApp.post('/login', async (c)  => {
 
   try {
     const authData = await pb.collection('users').authWithPassword(log.email, log.password)
-    return c.json({message: "User successfully logged in", token: authData.token})
+    return c.json({
+      message: "User successfully logged in",
+      token: authData.token,
+      userID: authData.record.id,
+      email: authData.record.email,
+    })
   }catch (e:any){
     return c.json({error: e.message}, 400);
     }
